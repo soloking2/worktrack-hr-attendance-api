@@ -3,7 +3,7 @@ import type { z } from "zod";
 import AppError from "../utils/AppError.ts";
 
 const validate = (schema: z.ZodType) => {
-  return (req: Request, res: Response, next: NextFunction) => {
+  return (req: Request, _res: Response, next: NextFunction) => {
     const result = schema.safeParse(req.body);
 
     if (!result.success) {
@@ -18,3 +18,5 @@ const validate = (schema: z.ZodType) => {
     next()
   };
 };
+
+export default validate;

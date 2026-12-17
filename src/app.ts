@@ -3,31 +3,42 @@ import helmet from "helmet";
 import cors from "cors";
 import swaggerUI from "swagger-ui-express";
 
-
 import { env } from "./config/env.ts";
 import errorMiddleware from "./middleware/error.middleware.ts";
 import notFoundMiddleware from "./middleware/notFound.middleware.ts";
 import swaggerSpecs from "./config/swagger.ts";
-
+import authRoutes from "./modules/auth/auth.routes.ts";
+import departmentRoutes from "./modules/departments/department.routes.ts";
 
 const app = express();
 
 //Middleware
 app.use(helmet());
-app.use(express.json({'limit': "20kb"}));
-app.use(express.urlencoded({extended: true}));
-app.use(cors({
+app.use(express.json({ limit: "20kb" }));
+app.use(express.urlencoded({ extended: true }));
+app.use(
+  cors({
     origin: [env.FRONTEND_URL],
     allowedHeaders: ["GET", "POST", "PUT", "DELETE", "PATCH"],
-    credentials: true
-}));
-
+    credentials: true,
+  }),
+);
 
 //Routes definition
 app.use("/health", (req: Request, res: Response) => {
-    res.status(200).json({status: "Ok"})
+  res.status(200).json({ status: "Ok" });
 });
-app.use("/api/docs", swaggerUI.serve, swaggerUI.setup(swaggerSpecs))
+
+app.use(
+  "/api/docs",
+  swaggerUI.serve,
+  swaggerUI.setup(swaggerSpecs, {
+    explorer: true,
+    customSiteTitle: "Worktrack API Docs",
+  }),
+);
+app.use("/api/auth", authRoutes);
+app.use("/api/departments", departmentRoutes);
 
 //Error middlewares
 app.use(notFoundMiddleware);
