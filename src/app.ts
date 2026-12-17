@@ -1,0 +1,36 @@
+import express, { type Request, type Response } from "express";
+import helmet from "helmet";
+import cors from "cors";
+import swaggerUI from "swagger-ui-express";
+
+
+import { env } from "./config/env.ts";
+import errorMiddleware from "./middleware/error.middleware.ts";
+import notFoundMiddleware from "./middleware/notFound.middleware.ts";
+import swaggerSpecs from "./config/swagger.ts";
+
+
+const app = express();
+
+//Middleware
+app.use(helmet());
+app.use(express.json({'limit': "20kb"}));
+app.use(express.urlencoded({extended: true}));
+app.use(cors({
+    origin: [env.FRONTEND_URL],
+    allowedHeaders: ["GET", "POST", "PUT", "DELETE", "PATCH"],
+    credentials: true
+}));
+
+
+//Routes definition
+app.use("/health", (req: Request, res: Response) => {
+    res.status(200).json({status: "Ok"})
+});
+app.use("/api/docs", swaggerUI.serve, swaggerUI.setup(swaggerSpecs))
+
+//Error middlewares
+app.use(notFoundMiddleware);
+app.use(errorMiddleware);
+
+export default app;

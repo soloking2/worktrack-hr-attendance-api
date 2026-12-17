@@ -1,0 +1,203 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  HR
+  MANAGER
+  REGULAR
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum AttendanceType {
+  CHECK_IN
+  CHECK_OUT
+}
+
+enum AttendanceSource {
+  MANUAL
+  CSV
+  SYSTEM
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  HALF_DAY
+  ON_LEAVE
+}
+
+enum UploadType {
+  EMPLOYEE_IMPORT
+  ATTENDANCE_IMPORT
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(HR)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  uploadedFiles  UploadFile[]
+  attendanceLogs AttendanceLog[]
+  auditLogs      AuditLog[]
+
+  @@map("users") //Map the database to be users rather than user
+}
+
+model Department {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  employees Employee[]
+
+  @@map("departments")
+}
+
+model Employee {
+  id           String         @id @default(uuid())
+  employeeCode String         @unique
+  firstName    String
+  lastName     String
+  email        String?        @unique
+  phone        String?
+  departmentId String
+  jobTitle     String?
+  status       EmployeeStatus @default(ACTIVE)
+  hireDate     DateTime
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  department        Department         @relation(fields: [departmentId], references: [id])
+  employeeShifts    EmployeeShift[]
+  attendanceLogs    AttendanceLog[]
+  attendanceRecords AttendanceRecord[]
+
+  @@map("employees")
+}
+
+model Shift {
+  id                   String   @id @default(uuid())
+  name                 String
+  startTime            String //e.g "09:00"
+  endTime              String
+  graceMinutes         Int      @default(15)
+  expectedHour        Float    @default(8)
+  overtimeAfterMinutes Int      @default(0)
+  isNightShift         Boolean  @default(false)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  employeeShifts   EmployeeShift[]
+  attendanceRecord AttendanceRecord[]
+
+  @@map("shifts")
+}
+
+model EmployeeShift {
+  id         String    @id @default(uuid())
+  employeeId String
+  shiftId    String
+  startDate  DateTime
+  endDate    DateTime?
+  isActive   Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id])
+  shift    Shift    @relation(fields: [shiftId], references: [id])
+
+  @@map("employee_shifts")
+}
+
+model AttendanceLog {
+  id          String           @id @default(uuid())
+  employeeId  String
+  type        AttendanceType
+  timeStamp   DateTime
+  source      AttendanceSource @default(MANUAL)
+  createdById String?
+  createdAt   DateTime         @default(now())
+
+  employee  Employee @relation(fields: [employeeId], references: [id])
+  crearedBy User?    @relation(fields: [createdById], references: [id])
+
+  @@map("attendance_logs")
+}
+
+model AttendanceRecord {
+  id                String           @id @default(uuid())
+  employeeId        String
+  shiftId           String?
+  date              DateTime
+  checkIn           DateTime?
+  checkOut          DateTime?
+  status            AttendanceStatus @default(PRESENT)
+  workingMinutes    Int              @default(0)
+  lateMinutes       Int              @default(0)
+  earlyLeaveMinutes Int              @default(0)
+  overtimeMinutes   Int              @default(0)
+  notes             String?
+  processedAt       DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id])
+  shift    Shift?   @relation(fields: [shiftId], references: [id])
+
+  @@unique([employeeId, date])
+  @@map("attendance_records")
+}
+
+model UploadFile {
+  id           String     @id @default(uuid())
+  fileName     String
+  originalName String
+  type         UploadType
+  uploadedById String
+  totalRows    Int        @default(0)
+  successRows  Int        @default(0)
+  failedRows   Int        @default(0)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  uploadedBy User @relation(fields: [uploadedById], references: [id])
+
+  @@map("uploaded_files")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  action    String
+  entity    String
+  entityId  String?
+  details Json?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@map("audit_logs")
+}
