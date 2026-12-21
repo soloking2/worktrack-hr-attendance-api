@@ -9,6 +9,8 @@ import notFoundMiddleware from "./middleware/notFound.middleware.ts";
 import swaggerSpecs from "./config/swagger.ts";
 import authRoutes from "./modules/auth/auth.routes.ts";
 import departmentRoutes from "./modules/departments/department.routes.ts";
+import employeeRoutes from "./modules/employees/employee.routes.ts";
+import auditRoutes from "./modules/auditLogs/auditLog.routes.ts";
 
 const app = express();
 
@@ -39,6 +41,8 @@ app.use(
 );
 app.use("/api/auth", authRoutes);
 app.use("/api/departments", departmentRoutes);
+app.use("/api/employees", employeeRoutes);
+app.use("/api/auditLogs", auditRoutes)
 
 //Error middlewares
 app.use(notFoundMiddleware);

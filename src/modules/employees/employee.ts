@@ -17,3 +17,14 @@ export interface IUpdateEmployee {
   jobTitle?: string;
   status?: EmployeeStatus;
 }
+
+export interface ImportEmployee {
+  employeeCode: string;
+  firstName: string;
+  lastName: string;
+  email?: string;
+  hireDate: string
+  departmentName: string;
+  jobTitle?: string;
+  phone?: string;
+}
