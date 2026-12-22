@@ -1,11 +1,10 @@
-import type { Request } from "express";
 import multer from "multer";
 import path from "node:path";
 
 //configure multer for csv upload
 const storage = multer.diskStorage({
   destination: (_req, file, cb) => {
-    cb(null, path.join(process.cwd(), "uploads"));
+    cb(null, path.join(process.cwd(),"src", "uploads"));
   },
   filename: (_req, file, cb) => {
     const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
@@ -21,9 +20,9 @@ const multerFilter: multer.Options["fileFilter"] = (_req, file, cb) => {
 };
 
 export const upload = multer({
-    storage,
-    fileFilter: multerFilter,
-    limits: {
-        fileSize: 5 * 1024 * 1024 //5MB
-    }
-})
+  storage,
+  fileFilter: multerFilter,
+  limits: {
+    fileSize: 5 * 1024 * 1024, //5MB
+  },
+});
