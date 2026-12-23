@@ -12,6 +12,8 @@ import departmentRoutes from "./modules/departments/department.routes.ts";
 import employeeRoutes from "./modules/employees/employee.routes.ts";
 import auditRoutes from "./modules/auditLogs/auditLog.routes.ts";
 import shiftRoutes from "./modules/shifts/shift.routes.ts";
+import attendanceRoutes from "./modules/attendance/attendance.routes.ts";
+import reportRoutes from "./modules/reports/report.routes.ts";
 
 const app = express();
 
@@ -45,6 +47,8 @@ app.use("/api/departments", departmentRoutes);
 app.use("/api/employees", employeeRoutes);
 app.use("/api/audit-logs", auditRoutes);
 app.use("/api/shifts", shiftRoutes);
+app.use("/api/attendance", attendanceRoutes);
+app.use("/api/reports", reportRoutes);
 
 //Error middlewares
 app.use(notFoundMiddleware);

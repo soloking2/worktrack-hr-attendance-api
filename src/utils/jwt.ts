@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import { env } from "../config/env.ts";
 import type { Role } from "../generated/prisma/enums.ts";
+import AppError from "./AppError.ts";
 
 export interface TokenPayload {
   id: string;
@@ -14,11 +15,17 @@ const generateToken = (payload: TokenPayload): string => {
   } as jwt.SignOptions);
 };
 
-const verifyToken = (token: string): TokenPayload => {
+const verifyToken = (token: string) => {
   try {
     return jwt.verify(token, env.JWT_SECRET) as TokenPayload;
   } catch (error) {
-    throw new Error("Invalid Token");
+     if (error instanceof jwt.TokenExpiredError) {
+      throw new AppError("Token expired", 401);
+    }
+    if (error instanceof jwt.JsonWebTokenError) {
+    throw new AppError("Invalid token", 401);
+    }
+   
   }
 };
 

@@ -1,14 +1,11 @@
 import {createClient} from "redis";
+import { createNodeRedisClient, RedisConnection } from "bullmq";
 import { env } from "./env.ts";
 
-const redisUrl: string = env.REDIS_URL;
+const connection = RedisConnection.clientFactory = (opts) => {
+  const raw = createClient({ url: `redis://${opts.host ?? env.REDIS_HOST}:${opts.port ?? env.REDIS_PORT}` });
+  return createNodeRedisClient(raw);
+};
 
-const redis = createClient({
-    url: redisUrl,
-    disableOfflineQueue: true,
-    socket: {
-        reconnectStrategy: false
-    }
-})
+export default connection;
 
-export default redis;
