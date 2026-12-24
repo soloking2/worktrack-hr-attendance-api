@@ -14,20 +14,21 @@ import auditRoutes from "./modules/auditLogs/auditLog.routes.ts";
 import shiftRoutes from "./modules/shifts/shift.routes.ts";
 import attendanceRoutes from "./modules/attendance/attendance.routes.ts";
 import reportRoutes from "./modules/reports/report.routes.ts";
+import dashboardRoutes from "./modules/dashboard/dashboard.routes.ts";
 
 const app = express();
 
 //Middleware
-app.use(helmet());
-app.use(express.json({ limit: "20kb" }));
-app.use(express.urlencoded({ extended: true }));
-app.use(
-  cors({
-    origin: [env.FRONTEND_URL],
+app.use(cors({
+    origin: [env.FRONTEND_URL, env.ANGULAR_URL],
     allowedHeaders: ["GET", "POST", "PUT", "DELETE", "PATCH"],
     credentials: true,
   }),
 );
+app.use(helmet());
+app.use(express.json({ limit: "20kb" }));
+app.use(express.urlencoded({ extended: true }));
+  
 
 //Routes definition
 app.use("/health", (req: Request, res: Response) => {
@@ -49,6 +50,7 @@ app.use("/api/audit-logs", auditRoutes);
 app.use("/api/shifts", shiftRoutes);
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/reports", reportRoutes);
+app.use("/api/dashboard", dashboardRoutes)
 
 //Error middlewares
 app.use(notFoundMiddleware);

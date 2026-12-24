@@ -11,6 +11,7 @@ export const env = {
     REDIS_URL: process.env.REDIS_URL || "localhost:6379",
     REDIS_HOST: process.env.REDIS_HOST || "localhost",
     REDIS_PORT: Number.parseInt(process.env.REDIS_PORT || "6379", 10),
-    FRONTEND_URL: process.env.FRONTEND_URL || "http://localhost:4200"
+    FRONTEND_URL: process.env.FRONTEND_URL || "http://localhost:5173",
+    ANGULAR_URL: process.env.ANGULAR_URL || "http://localhost:4200"
 
 }
